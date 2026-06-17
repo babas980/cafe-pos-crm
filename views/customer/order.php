@@ -128,7 +128,7 @@
                             
                             <div class="flex-1 bg-[var(--primary)] text-white p-3 rounded-custom flex items-center justify-between shadow-sm <?= !$item['is_selected'] ? 'opacity-40' : '' ?>">
                                 <div class="flex items-center gap-3">
-                                    <div class="bg-white/20 rounded-lg p-1 relative">
+                                    <div class="bg-white/20 rounded-lg p-1 relative flex-shrink-0">
                                         <img src="assets/img/menu/<?= $item['detail']['gambar'] ?>" 
                                              onerror="this.src='https://placehold.co/150x150?text=Menu';" 
                                              class="w-12 h-12 object-contain">
@@ -136,10 +136,58 @@
                                             <span class="absolute -top-1 -left-1 bg-yellow-400 text-[8px] text-amber-900 font-black px-1 rounded-sm shadow-sm">REWARD</span>
                                         <?php endif; ?>
                                     </div>
-                                    <div>
-                                        <h4 class="item-title"><?= $item['detail']['nama_menu'] ?></h4>
-                                        <p class="text-[12px] opacity-90 font-medium">
-                                            <?= $item['is_free'] ? '<span class="line-through opacity-60">Rp '.number_format($item['detail']['harga'],0,',','.').'</span> Free' : 'Rp '.number_format($item['detail']['harga'], 0, ',', '.') ?>
+                                    <div class="flex flex-col justify-center">
+                                        <h4 class="item-title"><?= htmlspecialchars($item['detail']['nama_menu']) ?></h4>
+                                        
+                                        <?php 
+                                            $varian_text = '';
+                                            $raw_varian = '';
+                                            
+                                            // 1. Ambil teks varian dari sumber manapun yang tersedia
+                                            if (!empty($item['varian']) && $item['varian'] !== '-') {
+                                                $raw_varian = $item['varian'];
+                                            } elseif (!empty($item['varian_note']) && $item['varian_note'] !== '-') {
+                                                $raw_varian = $item['varian_note'];
+                                            } elseif (strpos($item['id_keranjang'], '_') !== false && strpos($item['id_keranjang'], 'free') === false) {
+                                                $parts = explode('_', $item['id_keranjang']);
+                                                array_shift($parts); // Hapus angka ID
+                                                $raw_varian = implode(', ', $parts);
+                                            }
+
+                                            if ($raw_varian !== '') {
+                                                // 2. Ubah underscore (_) atau strip (-) bawaan menjadi koma
+                                                $varian_text = str_replace(['_', '-'], ', ', $raw_varian);
+                                                
+                                                // 3. JIKA TEKS MENYATU (misal: "IceMediumNormal")
+                                                // Deteksi huruf kecil bertemu kapital, lalu sisipkan koma dan spasi di tengahnya
+                                                $varian_text = preg_replace('/([a-z])([A-Z])/', '$1, $2', $varian_text);
+                                                
+                                                // 4. JIKA KOMA TIDAK ADA SPASINYA (misal: "Ice,Medium,Normal")
+                                                // Ubah koma rapet menjadi koma berspasi
+                                                $varian_text = str_replace(',', ', ', $varian_text);
+                                                
+                                                // 5. Bersihkan koma ganda atau spasi berlebih
+                                                $varian_text = preg_replace('/(,\s*)+/', ', ', $varian_text);
+                                                $varian_text = trim($varian_text, ' ,');
+                                            }
+
+                                            // 6. Logika Penambahan Harga Jika Large (+4000)
+                                            $item_price = $item['detail']['harga'];
+                                            if (stripos($varian_text, 'Large') !== false) {
+                                                $item_price += 4000;
+                                            }
+                                        ?>
+
+                                        <?php if($varian_text !== ''): ?>
+                                            <p class="text-[10px] text-gray-200 font-semibold leading-tight mt-0.5 mb-1.5 line-clamp-1 max-w-[140px]">
+                                                <?= htmlspecialchars($varian_text) ?>
+                                            </p>
+                                        <?php else: ?>
+                                            <div class="h-1.5"></div>
+                                        <?php endif; ?>
+
+                                        <p class="text-[12px] opacity-90 font-medium leading-none">
+                                            <?= $item['is_free'] ? '<span class="line-through opacity-60">Rp '.number_format($item_price,0,',','.').'</span> Free' : 'Rp '.number_format($item_price, 0, ',', '.') ?>
                                         </p>
                                     </div>
                                 </div>
