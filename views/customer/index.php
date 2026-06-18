@@ -366,6 +366,30 @@
         alert("ℹ️ Kamu sudah pernah mengklaim voucer ini sebelumnya.");
         window.history.replaceState({}, document.title, window.location.pathname);
     }
+
+    // ---------- TAMBAHAN: Sembunyikan modal profil jika sudah dilewati dalam sesi ini ----------
+    document.addEventListener('DOMContentLoaded', function() {
+        // Jika ada flag di sessionStorage, sembunyikan modal
+        if (sessionStorage.getItem('profile_modal_skipped') === 'true') {
+            const modal = document.getElementById('profileModalWrapper');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Tangkap tombol "Lewati" dan tambahkan event untuk menyimpan flag
+        const modalWrapper = document.getElementById('profileModalWrapper');
+        if (modalWrapper) {
+            const buttons = modalWrapper.querySelectorAll('button');
+            buttons.forEach(function(btn) {
+                if (btn.textContent.trim() === 'Lewati') {
+                    btn.addEventListener('click', function() {
+                        sessionStorage.setItem('profile_modal_skipped', 'true');
+                    });
+                }
+            });
+        }
+    });
 </script>
 
 </body>
