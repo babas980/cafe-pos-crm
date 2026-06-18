@@ -198,8 +198,12 @@
                             <li onclick="selectPayMethod('bank_bni', 'Transfer BNI')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
                                 <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-orange-600 text-[13px]"></i></div> BNI
                             </li>
-                            <li onclick="selectPayMethod('bank_bri', 'Transfer BRI')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] transition flex items-center gap-3">
+                            <li onclick="selectPayMethod('bank_bri', 'Transfer BRI')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
                                 <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-blue-500 text-[13px]"></i></div> BRI
+                            </li>
+                            <!-- TAMBAHAN BANK BPD -->
+                            <li onclick="selectPayMethod('bank_bpd', 'Transfer BPD')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-green-600 text-[13px]"></i></div> BPD
                             </li>
                         </ul>
                     </li>
@@ -290,7 +294,6 @@
                         <i class="fa-regular fa-copy text-lg"></i>
                     </button>
                 </div>
-                <p class="text-[10px] text-red-500 mt-3 font-semibold">* Mohon transfer sesuai nominal tagihan</p>
             </div>
             
             <div class="mb-6">
@@ -394,6 +397,7 @@
                 if(value === 'bank_mandiri') color = "text-blue-800";
                 if(value === 'bank_bni') color = "text-orange-600";
                 if(value === 'bank_bri') color = "text-blue-500";
+                if(value === 'bank_bpd') color = "text-green-600";   // TAMBAHAN WARNA UNTUK BPD
                 iconHtml = `<i class="fa-solid fa-building-columns ${color} text-[15px]"></i>`;
             }
             else if(value === 'cash') iconHtml = '<i class="fa-solid fa-money-bill-wave text-emerald-600 text-[15px]"></i>';
