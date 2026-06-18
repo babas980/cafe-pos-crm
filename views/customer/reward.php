@@ -66,31 +66,31 @@
     <main class="content-container">
         
 
-<div class="bg-[var(--primary)] text-white rounded-xl flex items-stretch justify-between p-4 shadow-md mb-1">
+      <div class="bg-[var(--primary)] text-white rounded-xl flex items-stretch justify-between p-4 shadow-md mb-1">
 
-    <!-- Poin -->
-    <div class="flex-1 flex flex-col justify-center text-center border-r border-white/30">
-        <p class="text-sm font-bold mb-1">Poin Anda</p>
-        <p class="text-2xl font-black text-[#facc15] leading-none mb-1">
-            <?= number_format($poin_saya, 0, ',', '.') ?>
-        </p>
-        <p class="text-[10px] font-medium opacity-90">+0 Hari ini</p>
-    </div>
+          <!-- Poin -->
+          <div class="flex-1 flex flex-col justify-center text-center border-r border-white/30">
+              <p class="text-sm font-bold mb-1">Poin Anda</p>
+              <p class="text-2xl font-black text-[#facc15] leading-none mb-1">
+                  <?= number_format($poin_saya, 0, ',', '.') ?>
+              </p>
+              <p class="text-[10px] font-medium opacity-90">+0 Hari ini</p>
+          </div>
 
-    <!-- Level -->
-    <div class="flex-1 flex flex-col justify-center text-center">
-        <p class="text-sm font-bold mb-1">Level Anda</p>
+          <!-- Level -->
+          <div class="flex-1 flex flex-col justify-center text-center">
+              <p class="text-sm font-bold mb-1">Level Anda</p>
 
-        <div class="inline-flex items-center gap-1.5 bg-white text-gray-500 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm mx-auto">
-            <i class="fa-regular fa-star text-[10px]"></i>
-            <?= $level_saya ?>
-        </div>
+              <div class="inline-flex items-center gap-1.5 bg-white text-gray-500 px-3 py-1 rounded-full text-[11px] font-bold shadow-sm mx-auto">
+                  <i class="fa-regular fa-star text-[10px]"></i>
+                  <?= $level_saya ?>
+              </div>
 
-        <!-- spacer agar tinggi sama -->
-        <p class="text-[10px] opacity-0 mt-1">placeholder</p>
-    </div>
+              <!-- spacer agar tinggi sama -->
+              <p class="text-[10px] opacity-0 mt-1">placeholder</p>
+          </div>
 
-</div>
+      </div>
 
         <p class="text-sm font-semibold text-[#4a423e] mb-5 pl-1">Tukarkan poinmu dengan hadiah</p>
 

@@ -108,10 +108,15 @@
 
     <div class="content-container">
         
-        <div class="mb-4">
+        <div class="mb-4 relative">
             <div class="search-box rounded-search">
                 <i class="fa-solid fa-magnifying-glass text-[var(--text-muted)] text-sm"></i>
-                <input type="text" placeholder="Cari pesanan..." class="bg-transparent border-none outline-none w-full text-sm font-bold focus:ring-0">
+                <input type="text" id="searchCart" onkeyup="searchGlobalMenu()" placeholder="Cari menu baru untuk ditambah..." class="bg-transparent border-none outline-none w-full text-sm font-bold focus:ring-0">
+            </div>
+            
+            <!-- Dropdown Hasil Pencarian Global -->
+            <div id="searchDropdown" class="absolute top-full left-0 right-0 mt-2 bg-white rounded-xl shadow-[0_10px_25px_rgba(0,0,0,0.1)] border border-gray-100 hidden z-50 overflow-hidden max-h-72 overflow-y-auto">
+                <!-- Hasil di-inject via JS -->
             </div>
         </div>
 
@@ -121,12 +126,12 @@
             <div class="space-y-3">
                 <?php if (!empty($cartData)): ?>
                     <?php foreach ($cartData as $item): ?>
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-3 cart-row-item">
                             <input type="checkbox" 
                                    <?= $item['is_selected'] ? 'checked' : '' ?> 
                                    onclick="location.href='order?action=toggle_select&id=<?= $item['id_keranjang'] ?>'">
                             
-                            <div class="flex-1 bg-[var(--primary)] text-white p-3 rounded-custom flex items-center justify-between shadow-sm <?= !$item['is_selected'] ? 'opacity-40' : '' ?>">
+                            <div class="cart-box flex-1 bg-[var(--primary)] text-white p-3 rounded-custom flex items-center justify-between shadow-sm <?= !$item['is_selected'] ? 'opacity-40' : '' ?> transition-transform duration-300">
                                 <div class="flex items-center gap-3">
                                     <div class="bg-white/20 rounded-lg p-1 relative flex-shrink-0">
                                         <img src="assets/img/menu/<?= $item['detail']['gambar'] ?>" 
@@ -136,42 +141,31 @@
                                             <span class="absolute -top-1 -left-1 bg-yellow-400 text-[8px] text-amber-900 font-black px-1 rounded-sm shadow-sm">REWARD</span>
                                         <?php endif; ?>
                                     </div>
-                                    <div class="flex flex-col justify-center">
-                                        <h4 class="item-title"><?= htmlspecialchars($item['detail']['nama_menu']) ?></h4>
+                                    <div class="flex flex-col justify-center cart-item-wrapper">
+                                        <h4 class="item-title cart-item-name"><?= htmlspecialchars($item['detail']['nama_menu']) ?></h4>
                                         
                                         <?php 
                                             $varian_text = '';
                                             $raw_varian = '';
                                             
-                                            // 1. Ambil teks varian dari sumber manapun yang tersedia
                                             if (!empty($item['varian']) && $item['varian'] !== '-') {
                                                 $raw_varian = $item['varian'];
                                             } elseif (!empty($item['varian_note']) && $item['varian_note'] !== '-') {
                                                 $raw_varian = $item['varian_note'];
                                             } elseif (strpos($item['id_keranjang'], '_') !== false && strpos($item['id_keranjang'], 'free') === false) {
                                                 $parts = explode('_', $item['id_keranjang']);
-                                                array_shift($parts); // Hapus angka ID
+                                                array_shift($parts); 
                                                 $raw_varian = implode(', ', $parts);
                                             }
 
                                             if ($raw_varian !== '') {
-                                                // 2. Ubah underscore (_) atau strip (-) bawaan menjadi koma
                                                 $varian_text = str_replace(['_', '-'], ', ', $raw_varian);
-                                                
-                                                // 3. JIKA TEKS MENYATU (misal: "IceMediumNormal")
-                                                // Deteksi huruf kecil bertemu kapital, lalu sisipkan koma dan spasi di tengahnya
                                                 $varian_text = preg_replace('/([a-z])([A-Z])/', '$1, $2', $varian_text);
-                                                
-                                                // 4. JIKA KOMA TIDAK ADA SPASINYA (misal: "Ice,Medium,Normal")
-                                                // Ubah koma rapet menjadi koma berspasi
                                                 $varian_text = str_replace(',', ', ', $varian_text);
-                                                
-                                                // 5. Bersihkan koma ganda atau spasi berlebih
                                                 $varian_text = preg_replace('/(,\s*)+/', ', ', $varian_text);
                                                 $varian_text = trim($varian_text, ' ,');
                                             }
 
-                                            // 6. Logika Penambahan Harga Jika Large (+4000)
                                             $item_price = $item['detail']['harga'];
                                             if (stripos($varian_text, 'Large') !== false) {
                                                 $item_price += 4000;
@@ -186,7 +180,7 @@
                                             <div class="h-1.5"></div>
                                         <?php endif; ?>
 
-                                        <p class="text-[12px] opacity-90 font-medium leading-none">
+                                        <p class="text-[12px] opacity-90 font-medium leading-none price-text">
                                             <?= $item['is_free'] ? '<span class="line-through opacity-60">Rp '.number_format($item_price,0,',','.').'</span> Free' : 'Rp '.number_format($item_price, 0, ',', '.') ?>
                                         </p>
                                     </div>
@@ -197,7 +191,7 @@
                                     <div class="w-6 h-6 bg-white/25 rounded flex items-center justify-center text-white text-[11px] font-bold">
                                         <?= $item['qty'] ?>
                                     </div>
-                                    <a href="order?action=add&id=<?= $item['id_keranjang'] ?>" class="text-lg font-bold hover:opacity-70">+</a>
+                                    <a href="order?action=add&id=<?= $item['id_keranjang'] ?>" class="text-lg font-bold hover:opacity-70 add-btn-link">+</a>
                                 </div>
                             </div>
                         </div>
@@ -209,13 +203,18 @@
                     </div>
                 <?php endif; ?>
             </div>
-        </div>
 
+            <div class="mt-6 mb-6 text-center">
+                <button onclick="location.href='menu'" class="bg-white border-2 border-[var(--primary)] text-[var(--primary)] px-5 py-2 rounded-full font-extrabold text-xs shadow-sm active:scale-95 transition-all hover:bg-[var(--primary)] hover:text-white inline-flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-plus-circle"></i> Tambah Menu Lain
+                </button>
+            </div>
+
+        </div>
     </div>
 
     <div class="fixed bottom-0 left-0 right-0 bg-[var(--bg)] border-t border-gray-200 z-20 shadow-[0_-8px_15px_rgba(0,0,0,0.03)]">
         <div class="bottom-bar-wrapper">
-            
             <div class="flex justify-between items-center px-6 py-2 border-b border-gray-100 bg-white/50">
                 <span class="text-[10px] font-extrabold text-[var(--text-main)] uppercase tracking-wider">Voucer Terpasang</span>
                 <div class="flex items-center gap-2">
@@ -266,9 +265,198 @@
         </div>
     </div>
 
+    <!-- FITUR BARU: MODAL VARIAN UNTUK SEARCH GLOBAL -->
+    <div id="customModal" class="fixed inset-0 hidden z-[9999] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeCustomModal()"></div>
+        
+        <div class="relative bg-[#fbf7ee] w-full max-w-md rounded-2xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto text-[#3b332f] z-10">
+            <div class="flex items-center gap-4 mb-6">
+                <img id="modalProductImg" src="" class="w-20 h-20 object-contain drop-shadow-md">
+                <div>
+                    <h3 id="modalProductName" class="text-xl font-extrabold">Nama Menu</h3>
+                    <p class="text-sm font-semibold text-[#6a7b5a] mt-1"><i class="fa-solid fa-star text-yellow-400"></i> 4.9 (120+ review)</p>
+                </div>
+            </div>
+
+            <form id="customizationForm">
+                <input type="hidden" id="modalProductId" name="product_id">
+
+                <div class="mb-5">
+                    <label class="block font-extrabold text-sm mb-2 text-[#3b332f]">Suhu</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="suhu" value="Ice" checked class="peer hidden">
+                            <div class="border border-[#6a7b5a]/30 rounded-xl py-3 text-center font-bold text-sm bg-white peer-checked:bg-[#6a7b5a] peer-checked:text-white transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-snowflake"></i> Ice
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="suhu" value="Hot" class="peer hidden">
+                            <div class="border border-[#6a7b5a]/30 rounded-xl py-3 text-center font-bold text-sm bg-white peer-checked:bg-[#6a7b5a] peer-checked:text-white transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-mug-hot"></i> Hot
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <label class="block font-extrabold text-sm mb-2 text-[#3b332f]">Ukuran</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center justify-between border border-[#6a7b5a]/20 bg-white rounded-xl p-4 cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="ukuran" value="Medium" checked class="accent-[#6a7b5a] w-5 h-5">
+                                <span class="font-bold text-sm">Medium</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center justify-between border border-[#6a7b5a]/20 bg-white rounded-xl p-4 cursor-pointer">
+                            <div class="flex items-center gap-3">
+                                <input type="radio" name="ukuran" value="Large" class="accent-[#6a7b5a] w-5 h-5">
+                                <span class="font-bold text-sm">Large</span>
+                            </div>
+                            <span class="text-xs font-bold text-gray-500">+ Rp 4.000</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block font-extrabold text-sm mb-2 text-[#3b332f]">Level Gula</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="Less Sugar" class="peer hidden">
+                            <div class="border border-[#6a7b5a]/30 rounded-xl py-2.5 text-center font-bold text-xs bg-white peer-checked:bg-[#6a7b5a] peer-checked:text-white transition-all">
+                                Less Sugar
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="Normal" checked class="peer hidden">
+                            <div class="border border-[#6a7b5a]/30 rounded-xl py-2.5 text-center font-bold text-xs bg-white peer-checked:bg-[#6a7b5a] peer-checked:text-white transition-all">
+                                Normal
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="sugar" value="Extra Sugar" class="peer hidden">
+                            <div class="border border-[#6a7b5a]/30 rounded-xl py-2.5 text-center font-bold text-xs bg-white peer-checked:bg-[#6a7b5a] peer-checked:text-white transition-all">
+                                Extra Sugar
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeCustomModal()" class="w-1/3 border border-[#6a7b5a] text-[#6a7b5a] font-bold py-3 rounded-xl text-sm active:scale-95">Batal</button>
+                    <button type="submit" class="w-2/3 bg-[#6a7b5a] text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95">Tambahkan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <?php 
+        // Mengambil semua data menu ke dalam variabel JavaScript untuk pencarian Global
+        global $pdo;
+        if (!isset($pdo)) { require __DIR__ . '/../../../config/database.php'; }
+        $stmtMenu = $pdo->query("SELECT id, nama_menu, harga, gambar, kategori FROM menu");
+        $allMenusForSearch = $stmtMenu->fetchAll(PDO::FETCH_ASSOC);
+    ?>
+
     <script>
         function handleOrder() {
             location.href = 'checkout'; 
+        }
+
+        // Data semua menu dari Database 
+        const menuKatalog = <?= json_encode($allMenusForSearch) ?>;
+
+        // FITUR BARU: Pencarian Global Seluruh Menu (Bukan hanya di keranjang)
+        function searchGlobalMenu() {
+            let input = document.getElementById('searchCart').value.toLowerCase();
+            let dropdown = document.getElementById('searchDropdown');
+            dropdown.innerHTML = '';
+            
+            if (input.length < 1) {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            let foundCount = 0;
+            menuKatalog.forEach((menu) => {
+                if (menu.nama_menu.toLowerCase().includes(input)) {
+                    foundCount++;
+                    
+                    let imgSrc = 'assets/img/menu/' + menu.gambar;
+                    let priceText = 'Rp ' + parseInt(menu.harga).toLocaleString('id-ID');
+                    
+                    // Cek jika kategori kopi/non-coffee arahkan ke modal varian, jika tidak langsung add to cart
+                    let addAction = (menu.kategori === 'coffee' || menu.kategori === 'non coffee') 
+                        ? `openCustomModal(${menu.id}, '${menu.nama_menu.replace(/'/g, "\\'")}', '${imgSrc}')`
+                        : `addToCartAjax(${menu.id})`;
+
+                    let div = document.createElement('div');
+                    div.className = "px-4 py-3 hover:bg-gray-50 cursor-pointer border-b border-gray-100 flex items-center gap-3 transition-colors";
+                    div.innerHTML = `
+                        <div class="bg-white rounded-lg p-1 border border-gray-200 flex-shrink-0 w-12 h-12 flex items-center justify-center">
+                            <img src="${imgSrc}" class="w-10 h-10 object-contain mix-blend-multiply" onerror="this.src='https://placehold.co/150x150?text=Menu';">
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="text-sm font-extrabold text-[#3b332f] leading-tight">${menu.nama_menu}</h4>
+                            <p class="text-xs font-bold text-[#6a7b5a] mt-0.5">${priceText}</p>
+                        </div>
+                        <button onclick="${addAction}; event.stopPropagation();" class="w-8 h-8 bg-[#6a7b5a] text-white rounded-full flex items-center justify-center font-bold shadow-md active:scale-95 transition-transform">
+                            <i class="fa-solid fa-plus text-sm"></i>
+                        </button>
+                    `;
+                    dropdown.appendChild(div);
+                }
+            });
+
+            if (foundCount === 0) {
+                dropdown.innerHTML = '<div class="px-4 py-4 text-center text-xs font-semibold text-gray-400">Menu tidak ditemukan.</div>';
+            }
+
+            dropdown.classList.remove('hidden');
+        }
+
+        document.addEventListener('click', function(event) {
+            let searchBox = document.querySelector('.search-box');
+            let dropdown = document.getElementById('searchDropdown');
+            if (!searchBox.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.classList.add('hidden');
+            }
+        });
+
+        // FUNGSI UNTUK MENAMBAH MENU DARI DROPDOWN
+        function openCustomModal(id, name, img) {
+            document.getElementById('modalProductId').value = id;
+            document.getElementById('modalProductName').innerText = name;
+            document.getElementById('modalProductImg').src = img;
+            document.getElementById('customizationForm').reset();
+            document.getElementById('customModal').classList.remove('hidden');
+        }
+
+        function closeCustomModal() {
+            document.getElementById('customModal').classList.add('hidden');
+        }
+
+        document.getElementById('customizationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('modalProductId').value;
+            const suhu = document.querySelector('input[name="suhu"]:checked').value;
+            const ukuran = document.querySelector('input[name="ukuran"]:checked').value;
+            const sugar = document.querySelector('input[name="sugar"]:checked').value;
+            const varianNote = `${suhu}, ${ukuran}, ${sugar}`;
+
+            addToCartAjax(id, varianNote);
+            closeCustomModal();
+        });
+
+        function addToCartAjax(id, varianNote = '-') {
+            fetch(`cart?action=add_ajax&id=${id}&varian=${encodeURIComponent(varianNote)}`)
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    window.location.reload(); 
+                }
+            })
+            .catch(err => console.error("Gagal menambah pesanan", err));
         }
     </script>
 </body>

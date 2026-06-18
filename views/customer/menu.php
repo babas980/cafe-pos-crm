@@ -105,16 +105,19 @@
             font-size: 18px; line-height: 1; cursor: pointer; width: 100%; height: 28px;
         }
 
-        /* --- Floating Cart --- */
+        /* --- PERUBAHAN: Floating Cart menjadi model Kapsul (Pill) dengan Teks --- */
         .cart-float {
             position: fixed; bottom: 25px; right: 25px;
-            background: var(--primary); width: 65px; height: 65px;
-            border: 3px solid #FFFFFF; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            background: var(--primary); 
+            padding: 12px 24px; 
+            border: 3px solid #FFFFFF; border-radius: 999px; 
+            display: flex; align-items: center; justify-content: center; gap: 8px;
             color: white; box-shadow: 0 6px 20px rgba(106, 123, 90, 0.4); text-decoration: none; z-index: 999;
+            font-weight: 800; font-size: 16px;
         }
         .cart-count {
-            position: absolute; top: -3px; right: -3px; background: #e74c3c; color: white; font-size: 10px;
-            width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            position: absolute; top: -6px; right: -6px; background: #e74c3c; color: white; font-size: 10px;
+            width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
             border: 2px solid white; font-weight: bold; z-index: 2;
         }
     </style>
@@ -164,7 +167,7 @@
         
         <div class="menu-card-top">
             <div class="rating-star"><i class="fa-solid fa-star"></i> 5</div>
-            <img src="assets/img/menu/<?= $m['gambar'] ?>" id="img-prod-<?= $m['id'] ?>" onerror="this.src='https://placehold.co/200x200?text=Menu';">
+            <img src="assets/img/menu/<?= $m['gambar'] ?>" id="img-prod-<?= $m['id'] ?>" onerror="this.src='https://placehold.co/200x200?text=Menu';" onclick="openDetailModal(<?= $m['id'] ?>, '<?= htmlspecialchars($m['deskripsi'] ?? 'Deskripsi belum tersedia.', ENT_QUOTES) ?>', '<?= number_format($m['harga'], 0, ',', '.') ?>')" style="cursor: pointer;">
         </div>
         
         <div class="menu-card-bottom">
@@ -191,10 +194,39 @@
 </div>
 
 <a href="order" class="cart-float">
-    <i class="fa-solid fa-cart-shopping" style="font-size: 20px;"></i>
+    <i class="fa-solid fa-cart-shopping" style="font-size: 16px;"></i>
+    <span>Bayar</span>
     <span class="cart-count" id="cartCountBadge"><?= $cart_count ?? 0 ?></span>
 </a>
 
+<div id="detailModal" class="fixed inset-0 hidden z-[9999] flex items-center justify-center p-4">
+    <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeDetailModal()"></div>
+    
+    <div class="relative bg-[#fbf7ee] w-[90%] max-w-[320px] rounded-3xl p-6 shadow-2xl text-[#3b332f] z-10 text-center border border-white/50">
+        <button onclick="closeDetailModal()" class="absolute top-4 right-5 text-gray-400 hover:text-[#6a7b5a] transition">
+            <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+        <img id="detailModalImg" src="" class="w-40 h-40 object-contain mx-auto drop-shadow-xl mb-4">
+        
+        <h3 id="detailModalName" class="text-xl font-black text-[#4a423e] mb-1 leading-tight">Nama Menu</h3>
+        
+        <div class="flex items-center justify-center gap-1.5 mb-3">
+            <div class="text-[#fbd341] text-sm flex gap-0.5">
+                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+            </div>
+            <span class="text-[12px] font-bold text-gray-500 ml-1">4.9 (120+ Review)</span>
+        </div>
+        
+        <p id="detailModalDesc" class="text-[13px] font-semibold text-[#8a8a8a] mb-5 px-1 leading-relaxed">
+            Deskripsi produk di sini
+        </p>
+        
+        <div class="bg-white rounded-xl py-2.5 px-4 shadow-sm border border-gray-100 flex justify-between items-center">
+            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Harga</span>
+            <div class="text-lg font-black text-[#6a7b5a]">Rp <span id="detailModalPrice">0</span></div>
+        </div>
+    </div>
+</div>
 <div id="customModal" class="fixed inset-0 hidden z-[9999] flex items-center justify-center p-4">
     <div class="absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeCustomModal()"></div>
     
@@ -280,6 +312,22 @@
 </div>
 
 <script>
+function openDetailModal(id, desc, price) {
+    const namaMenu = document.getElementById('name-prod-' + id).innerText;
+    const srcGambar = document.getElementById('img-prod-' + id).src;
+
+    document.getElementById('detailModalName').innerText = namaMenu;
+    document.getElementById('detailModalImg').src = srcGambar;
+    document.getElementById('detailModalDesc').innerText = desc || 'Deskripsi belum tersedia untuk menu ini.';
+    document.getElementById('detailModalPrice').innerText = price;
+
+    document.getElementById('detailModal').classList.remove('hidden');
+}
+
+function closeDetailModal() {
+    document.getElementById('detailModal').classList.add('hidden');
+}
+
 function filterMenu() {
     let input = document.getElementById('searchInput').value.toLowerCase();
     let cards = document.getElementsByClassName('menu-card');

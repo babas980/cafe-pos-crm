@@ -95,6 +95,19 @@ switch ($url) {
         $controller->index();
         break;
 
+    case 'edit_profile':
+        require_once __DIR__ . '/../app/Controllers/Customer/EditProfileController.php';
+        $controller = new EditProfileController();
+        $controller->index();
+        break;
+
+    // Rute untuk MEMPROSES data dari form edit profil
+    case 'update_profile':
+        require_once __DIR__ . '/../app/Controllers/Customer/EditProfileController.php';
+        $controller = new EditProfileController();
+        $controller->update();
+        break;
+
     default:
         http_response_code(404);
         echo "<div style='text-align:center; padding: 50px;'>

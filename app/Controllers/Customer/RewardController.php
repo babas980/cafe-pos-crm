@@ -36,7 +36,24 @@ class RewardController {
                 // Gunakan transaksi agar poin tidak terpotong jika terjadi error
                 $pdo->beginTransaction();
 
-                // 1. Cek Poin (Mencegah manipulasi data ganda dengan FOR UPDATE)
+                // --- 1. VALIDASI HARGA (Keamanan Lapis Backend) ---
+                $stmtCekMenu = $pdo->prepare("SELECT harga FROM menu WHERE id = ?");
+                $stmtCekMenu->execute([$id_menu]);
+                $menuValidasi = $stmtCekMenu->fetch();
+
+                if (!$menuValidasi) {
+                    echo "Menu tidak ditemukan.";
+                    $pdo->rollBack();
+                    exit();
+                }
+
+                if ($menuValidasi['harga'] >= 19000) {
+                    echo "Hanya menu dengan harga di bawah Rp 19.000 yang bisa ditukar.";
+                    $pdo->rollBack();
+                    exit();
+                }
+
+                // --- 2. Cek Poin (Mencegah manipulasi data ganda dengan FOR UPDATE) ---
                 $stmtCek = $pdo->prepare("SELECT poin FROM users WHERE id = ? FOR UPDATE");
                 $stmtCek->execute([$member_id]);
                 $user = $stmtCek->fetch();
@@ -47,19 +64,18 @@ class RewardController {
                     exit();
                 }
 
-                // 2. Kurangi Poin
+                // --- 3. Kurangi Poin ---
                 $stmtUpdate = $pdo->prepare("UPDATE users SET poin = poin - ? WHERE id = ?");
                 $stmtUpdate->execute([$biaya_poin, $member_id]);
 
-                // 3. Masukkan ke keranjang dengan format Array Baru (Mendukung Varian)
-                // Menggunakan akhiran _free agar total harga otomatis Rp 0 di OrderController
+                // --- 4. Masukkan ke keranjang dengan format Array Baru ---
                 $cartKey = $id_menu . "_free_reward"; 
 
                 if (!isset($_SESSION['cart'][$cartKey])) {
                     $_SESSION['cart'][$cartKey] = [
                         'id' => $id_menu . '_free',
                         'qty' => 1,
-                        'varian' => 'Reward (Gratis)' // Catatan khusus untuk barista
+                        'varian' => 'Reward (Gratis)' 
                     ];
                 } else {
                     $_SESSION['cart'][$cartKey]['qty']++;
@@ -78,15 +94,15 @@ class RewardController {
         // =========================================================================
 
         // Pengambilan Data Untuk View
-// Pengambilan Data Untuk View (Ambil SEMUA data dari tabel users)
         $stmtMember = $pdo->prepare("SELECT * FROM users WHERE id = ?");
         $stmtMember->execute([$member_id]);
-        $member = $stmtMember->fetch(); // Ubah nama variabel menjadi $member agar terbaca di sidebar
+        $member = $stmtMember->fetch(); 
         
         $poin_saya = $member['poin'] ?? 0;
         $level_saya = $member['level'] ?? 'Silver';
 
-        $stmtMenu = $pdo->query("SELECT * FROM menu");
+        // --- FILTER Kueri SQL: Hanya ambil menu dengan harga di bawah 19.000 ---
+        $stmtMenu = $pdo->query("SELECT * FROM menu WHERE harga < 18000");
         $menus = $stmtMenu->fetchAll();
 
         // Muat View

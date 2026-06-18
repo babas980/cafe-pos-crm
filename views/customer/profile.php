@@ -155,8 +155,10 @@
         <div class="flex flex-col gap-1.5"> 
             <?php
             $menu_links = [
-                ['icon' => 'fa-user-pen', 'title' => 'Edit Profile', 'link' => '#'],
-                ['icon' => 'fa-clock-rotate-left', 'title' => 'Riwayat Pesanan', 'link' => '#'],
+                // PERUBAHAN: Link diarahkan ke 'edit_profile'
+                ['icon' => 'fa-user-pen', 'title' => 'Edit Profile', 'link' => 'edit_profile'],
+                // PERUBAHAN: Link diarahkan ke 'status_pesanan'
+                ['icon' => 'fa-clock-rotate-left', 'title' => 'Riwayat Pesanan', 'link' => 'status_pesanan'],
                 ['icon' => 'fa-comment-dots', 'title' => 'Masukan', 'link' => '#'],
                 ['icon' => 'fa-bell', 'title' => 'Notifikasi', 'link' => '#'],
                 ['icon' => 'fa-sliders', 'title' => 'Setting', 'link' => '#'],

@@ -17,10 +17,10 @@
 ?>
 
 <?php if($is_profile_incomplete): ?>
-<div class="profile-modal">
-    <div class="profile-box">
+<div class="profile-modal" id="profileModalWrapper"> <div class="profile-box">
         <h2>Lengkapi Profilmu ☕</h2>
-        <p>Halo <b><?= $panggilan ?></b>, mohon lengkapi data dirimu untuk dapatkan promo baru.</p>
+        <p>lengkapi data dirimu untuk dapatkan promo menarik.</p>
+
         
         <form action="customer" method="POST"> 
             <div class="form-group">
@@ -36,6 +36,10 @@
                 <textarea name="alamat" placeholder="Nama jalan, nomor rumah, kec/kel..." required></textarea>
             </div>
             <button type="submit" name="update_profile_popup" class="btn btn-primary" style="width: 100%; margin-top: 10px; flex-direction: row; height: auto;">Simpan & Lanjut</button>
+            
+            <button type="button" onclick="document.getElementById('profileModalWrapper').style.display='none'" style="width: 100%; margin-top: 8px; padding: 10px; background: transparent; border: none; color: #8a8a8a; font-weight: 700; cursor: pointer; text-decoration: underline; font-size: 13px;">
+                Lewati
+            </button>
         </form>
     </div>
 </div>
@@ -47,7 +51,9 @@
         <div class="user-info">
             <div style="display: flex; align-items: center; gap: 8px;">
                 <h2>Hallo, <?= $panggilan ?>!</h2>
-                <div class="points-badge"><?= number_format($member['poin'] ?? 0) ?></div>
+                <a href="reward" style="text-decoration: none;">
+                    <div class="points-badge"><?= number_format($member['poin'] ?? 0) ?></div>
+                </a>
                 <div class="level-badge">
                     <i class="fa-solid fa-star" style="background: var(--primary); color: white; border-radius: 50%; padding: 2px; font-size: 7px;"></i> 
                     <?= $member['level'] ?? 'Silver' ?>
@@ -56,7 +62,6 @@
             <p style="font-size: 13px; margin-top: 4px; font-weight: 600;">Nikmati kopi dan ketenangan</p>
         </div>
         <div style="display: flex; align-items: center;">
-            <!-- Ikon sidebar diratakan agar polos seperti halaman lain -->
             <div class="menu-toggle" style="cursor:pointer; font-size: 24px; color: var(--text-main);" onclick="openSidebar()">
                 <i class="fa-solid fa-bars"></i>
             </div>
@@ -64,11 +69,11 @@
     </header>
 
     <div class="action-row">
-        <button class="btn btn-primary" onclick="location.href='menu'">
+        <button class="btn btn-primary" onclick="location.href='menu'" style="box-shadow: 0 4px 8px rgba(0,0,0,0.15);">
             <img src="assets/img/icon/paper-cup.png" alt="Order" class="btn-icon-img">
             <span>Order</span>
         </button>
-        <button class="btn btn-primary" onclick="openBarcode()">
+        <button class="btn btn-primary" onclick="openBarcode()" style="box-shadow: 0 4px 8px rgba(0,0,0,0.15);">
             <img src="assets/img/icon/qr-code.png" alt="Barcode" class="btn-icon-img">
             <span>Member Barcode</span>
         </button>
@@ -149,7 +154,7 @@
     <div class="section-header"><h3>Voucher & Diskon</h3></div>
     <div class="voucher-section">
         
-        <div class="voucher-card-left" onclick="showVoucherDetail(<?= htmlspecialchars(json_encode($birthdayVoucher)) ?>)">
+        <div class="voucher-card-left" onclick="checkBirthdayVoucher(<?= htmlspecialchars(json_encode($birthdayVoucher)) ?>, '<?= $member['tgl_lahir'] ?? '' ?>')">
             <i class="fa-solid fa-cake-candles"></i>
             <h4>Kejutan Ulang<br>Tahun</h4>
             <p>Kado Spesial Untukmu</p>
@@ -237,7 +242,36 @@
 </div>
 
 <script>
-    function showVoucherDetail(data) {
+    // FITUR BARU: Validasi Voucher Ulang Tahun
+    function checkBirthdayVoucher(data, tglLahir) {
+        if (!data) {
+            alert("Claim di hari ulang tahun anda.");
+            return;
+        }
+
+        // Cek apakah tanggal lahir kosong atau belum diset
+        if (!tglLahir || tglLahir === '0000-00-00' || tglLahir.trim() === '') {
+            alert("Silakan isi data diri (Tanggal Lahir) terlebih dahulu untuk mengklaim kejutan ini.");
+            const modalProfile = document.getElementById('profileModalWrapper');
+            if (modalProfile) modalProfile.style.display = 'flex';
+            return;
+        }
+
+        // Cek apakah hari ini adalah hari ulang tahun (mencocokkan bulan dan tanggal)
+        const today = new Date();
+        const birthDate = new Date(tglLahir);
+        
+        if (today.getMonth() !== birthDate.getMonth() || today.getDate() !== birthDate.getDate()) {
+            alert("Voucher ini hanya bisa diklaim tepat saat hari ulang tahunmu!");
+            return;
+        }
+
+        // Jika lolos validasi, panggil fungsi tampilkan modal
+        showVoucherDetail(data, true);
+    }
+
+    // DIMODIFIKASI: Menambahkan parameter isBirthday
+    function showVoucherDetail(data, isBirthday = false) {
         const modal = document.getElementById('voucherModal');
         const title = document.getElementById('modalTitle');
         const desc = document.getElementById('modalDesc');
@@ -252,7 +286,13 @@
 
         btnClaim.onclick = function() {
             if(confirm("Klaim voucher ini sekarang?")) {
-                window.location.href = "customer?claim_voucher=" + data.id;
+                let url = "customer?claim_voucher=" + data.id;
+                // Jika ini voucher ultah, tambahkan flag agar backend tahu
+                // (Ini membantu Controller untuk mencatat batas klaim 1x setahun)
+                if(isBirthday) {
+                    url += "&type=birthday"; 
+                }
+                window.location.href = url;
             }
         };
 

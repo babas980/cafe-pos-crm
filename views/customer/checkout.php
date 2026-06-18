@@ -105,7 +105,7 @@
                     }
                 }
                 ?>
-                <div id="customSelectBtn" onclick="toggleDropdown()" class="w-full bg-gray-50 border border-gray-200 text-[#4a423e] py-3 px-4 rounded-xl font-bold text-[13px] flex justify-between items-center cursor-pointer transition shadow-inner">
+                <div id="customSelectBtn" onclick="toggleDropdown(event)" class="w-full bg-gray-50 border border-gray-200 text-[#4a423e] py-3 px-4 rounded-xl font-bold text-[13px] flex justify-between items-center cursor-pointer transition shadow-inner">
                     <span id="customSelectText" class="truncate pr-2"><?= $initialDropdownText ?></span>
                     <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
                 </div>
@@ -145,7 +145,7 @@
             <div class="relative w-full">
                 <input type="hidden" id="input_metode_bayar" value="qris">
                 
-                <div id="payMethodBtn" onclick="togglePayMethod()" class="w-full bg-gray-50 border border-gray-200 text-[#4a423e] py-3 px-4 rounded-xl font-bold text-[13px] flex justify-between items-center cursor-pointer transition shadow-inner">
+                <div id="payMethodBtn" onclick="togglePayMethod(event)" class="w-full bg-gray-50 border border-gray-200 text-[#4a423e] py-3 px-4 rounded-xl font-bold text-[13px] flex justify-between items-center cursor-pointer transition shadow-inner">
                     <div class="flex items-center gap-3" id="payMethodDisplay">
                         <div class="w-6 flex justify-center items-center" id="payMethodIcon">
                             <img src="assets/img/icon/qr.png" alt="QRIS" class="h-4 object-contain">
@@ -155,17 +155,56 @@
                     <i class="fa-solid fa-chevron-down text-gray-400 text-xs"></i>
                 </div>
 
-                <ul id="payMethodList" class="custom-dropdown-list absolute z-40 w-full bg-white border border-gray-100 rounded-xl shadow-xl mt-2 overflow-hidden">
-                    <li onclick="selectPayMethod('qris', 'QRIS')" class="px-4 py-3 hover:bg-[var(--bg)] cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-50 transition flex items-center gap-3">
+                <ul id="payMethodList" class="custom-dropdown-list absolute z-40 w-full bg-white border border-gray-100 rounded-xl shadow-xl mt-2 overflow-hidden overflow-y-auto max-h-72">
+                    
+                    <li onclick="selectPayMethod('qris', 'QRIS')" class="px-4 py-3 hover:bg-gray-50 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
                         <div class="w-6 flex justify-center"><img src="assets/img/icon/qr.png" alt="QRIS" class="h-4 object-contain"></div> QRIS
                     </li>
-                    <li onclick="selectPayMethod('ovo', 'OVO')" class="px-4 py-3 hover:bg-[var(--bg)] cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-50 transition flex items-center gap-3">
-                        <div class="w-6 flex justify-center"><img src="assets/img/icon/ovo.png" alt="OVO" class="h-4 object-contain"></div> OVO
+
+                    <li>
+                        <div onclick="toggleSubMenu('ewalletSub', event)" class="px-4 py-3 hover:bg-gray-50 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-wallet text-purple-500 text-[15px]"></i></div> E-Wallet
+                            </div>
+                            <i id="ewalletSubIcon" class="fa-solid fa-chevron-right text-gray-400 text-[10px] transition-transform duration-200"></i>
+                        </div>
+                        <ul id="ewalletSub" class="hidden bg-gray-50/80 border-b border-gray-100 shadow-inner">
+                            <li onclick="selectPayMethod('dana', 'DANA')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-wallet text-blue-500"></i></div> DANA
+                            </li>
+                            <li onclick="selectPayMethod('ovo', 'OVO')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><img src="assets/img/icon/ovo.png" alt="OVO" class="h-3 object-contain opacity-80"></div> OVO
+                            </li>
+                            <li onclick="selectPayMethod('gopay', 'Gopay')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><img src="assets/img/icon/gopay.png" alt="Gopay" class="h-3 object-contain opacity-80"></div> Gopay
+                            </li>
+                        </ul>
                     </li>
-                    <li onclick="selectPayMethod('gopay', 'Gopay')" class="px-4 py-3 hover:bg-[var(--bg)] cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-50 transition flex items-center gap-3">
-                        <div class="w-6 flex justify-center"><img src="assets/img/icon/gopay.png" alt="Gopay" class="h-4 object-contain"></div> Gopay
+
+                    <li>
+                        <div onclick="toggleSubMenu('bankSub', event)" class="px-4 py-3 hover:bg-gray-50 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-blue-600 text-[15px]"></i></div> Transfer Bank
+                            </div>
+                            <i id="bankSubIcon" class="fa-solid fa-chevron-right text-gray-400 text-[10px] transition-transform duration-200"></i>
+                        </div>
+                        <ul id="bankSub" class="hidden bg-gray-50/80 border-b border-gray-100 shadow-inner">
+                            <li onclick="selectPayMethod('bank_bca', 'Transfer BCA')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-blue-600 text-[13px]"></i></div> BCA
+                            </li>
+                            <li onclick="selectPayMethod('bank_mandiri', 'Transfer Mandiri')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-blue-800 text-[13px]"></i></div> Mandiri
+                            </li>
+                            <li onclick="selectPayMethod('bank_bni', 'Transfer BNI')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] border-b border-gray-100 transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-orange-600 text-[13px]"></i></div> BNI
+                            </li>
+                            <li onclick="selectPayMethod('bank_bri', 'Transfer BRI')" class="pl-12 pr-4 py-2.5 hover:bg-gray-100 cursor-pointer text-[13px] font-bold text-[#4a423e] transition flex items-center gap-3">
+                                <div class="w-6 flex justify-center"><i class="fa-solid fa-building-columns text-blue-500 text-[13px]"></i></div> BRI
+                            </li>
+                        </ul>
                     </li>
-                    <li onclick="selectPayMethod('cash', 'Bayar Tunai di Kasir')" class="px-4 py-3 hover:bg-[var(--bg)] cursor-pointer text-[13px] font-bold text-[#4a423e] transition flex items-center gap-3">
+
+                    <li onclick="selectPayMethod('cash', 'Bayar Tunai di Kasir')" class="px-4 py-3 hover:bg-gray-50 cursor-pointer text-[13px] font-bold text-[#4a423e] transition flex items-center gap-3">
                         <div class="w-6 flex justify-center"><i class="fa-solid fa-money-bill-wave text-emerald-600 text-[15px]"></i></div> Bayar Tunai di Kasir
                     </li>
                 </ul>
@@ -233,10 +272,25 @@
     <div id="modalBarcode" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[9999] justify-center items-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-6 text-center shadow-2xl relative" onclick="event.stopPropagation()">
             <h2 id="modalTitle" class="text-xl font-extrabold text-[#4a423e] mb-2">Pembayaran</h2>
-            <p class="text-xs text-gray-500 mb-6 font-semibold" id="modalSubtitle">Scan kode di bawah ini untuk menyelesaikan pesanan Anda</p>
+            <p class="text-xs text-gray-500 mb-5 font-semibold" id="modalSubtitle">Scan kode di bawah ini untuk menyelesaikan pesanan Anda</p>
             
-            <div class="bg-gray-50 p-4 rounded-xl inline-block mb-6 border border-gray-100 w-full flex justify-center items-center min-h-[200px]">
-                <img id="barcodeImg" src="" alt="Barcode" class="max-w-[200px] h-auto mx-auto object-contain">
+            <div id="qrContainer" class="bg-gray-50 p-4 rounded-xl inline-block mb-4 border border-gray-100 w-full flex flex-col justify-center items-center min-h-[200px]">
+                <img id="barcodeImg" src="" alt="Barcode" class="max-w-[200px] h-auto mx-auto object-contain bg-white p-2 rounded-lg mix-blend-multiply">
+                
+                <button id="btnDownloadQR" onclick="downloadQRCode()" class="mt-4 bg-gray-200 text-[#4a423e] hover:bg-gray-300 font-bold py-2 px-4 rounded-lg text-xs transition hidden">
+                    <i class="fa-solid fa-download mr-1"></i> Unduh QR Code
+                </button>
+            </div>
+            
+            <div id="vaContainer" class="bg-gray-50 p-5 rounded-xl mb-4 border border-gray-100 w-full hidden">
+                <p class="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wider" id="vaBankName">Nomor Virtual Account</p>
+                <div class="flex items-center justify-center gap-3 bg-white py-2 rounded-lg border border-gray-200 mt-2">
+                    <p class="text-2xl font-black text-[#4a423e] tracking-widest" id="vaNumber">0</p>
+                    <button onclick="copyVA()" class="text-[var(--primary)] hover:opacity-70 active:scale-90 transition p-2">
+                        <i class="fa-regular fa-copy text-lg"></i>
+                    </button>
+                </div>
+                <p class="text-[10px] text-red-500 mt-3 font-semibold">* Mohon transfer sesuai nominal tagihan</p>
             </div>
             
             <div class="mb-6">
@@ -247,7 +301,7 @@
             <button id="btnSelesai" onclick="simpanDanSelesai()" class="w-full bg-[var(--primary)] text-white py-3.5 rounded-xl font-extrabold shadow-md active:scale-95 transition">
                 Konfirmasi Selesai
             </button>
-            <button onclick="document.getElementById('modalBarcode').classList.remove('active')" class="w-full mt-3 text-gray-500 font-bold text-sm py-2">
+            <button onclick="document.getElementById('modalBarcode').classList.remove('active')" class="w-full mt-3 text-gray-500 font-bold text-sm py-2 hover:text-[#4a423e]">
                 Batal
             </button>
         </div>
@@ -259,34 +313,47 @@
         let currentTotalFinal = <?= $total_final ?>;
         let selectedVoucherCode = "<?= $kode_voucer_aktif ?>";
 
-        // Logic Custom Dropdown Voucher
-        function toggleDropdown() {
+        function toggleDropdown(event) {
+            if(event) event.stopPropagation();
             document.getElementById('customSelectList').classList.toggle('show');
-            document.getElementById('payMethodList').classList.remove('show'); // tutup dropdown method jika terbuka
+            document.getElementById('payMethodList').classList.remove('show'); 
         }
 
-        // Logic Custom Dropdown Pembayaran
-        function togglePayMethod() {
+        function togglePayMethod(event) {
+            if(event) event.stopPropagation();
             document.getElementById('payMethodList').classList.toggle('show');
-            document.getElementById('customSelectList').classList.remove('show'); // tutup dropdown voucher jika terbuka
+            document.getElementById('customSelectList').classList.remove('show'); 
         }
 
-        // Tutup dropdown jika klik di luar area
+        // FUNGSI BARU: Toggle Sub Menu E-Wallet & Bank
+        function toggleSubMenu(subId, event) {
+            event.stopPropagation(); // Mencegah dropdown utama tertutup
+            const subList = document.getElementById(subId);
+            const icon = document.getElementById(subId + 'Icon');
+            
+            if(subList.classList.contains('hidden')) {
+                subList.classList.remove('hidden');
+                icon.classList.add('rotate-90');
+            } else {
+                subList.classList.add('hidden');
+                icon.classList.remove('rotate-90');
+            }
+        }
+
         document.addEventListener('click', function(event) {
             const btnVoucher = document.getElementById('customSelectBtn');
             const listVoucher = document.getElementById('customSelectList');
-            if (!btnVoucher.contains(event.target)) {
+            if (!btnVoucher.contains(event.target) && !listVoucher.contains(event.target)) {
                 listVoucher.classList.remove('show');
             }
 
             const btnPay = document.getElementById('payMethodBtn');
             const listPay = document.getElementById('payMethodList');
-            if (!btnPay.contains(event.target)) {
+            if (!btnPay.contains(event.target) && !listPay.contains(event.target)) {
                 listPay.classList.remove('show');
             }
         });
 
-        // Event saat memilih Voucer
         function selectCustomVoucher(promoId, code, displayNilai, dropdownText) {
             document.getElementById('customSelectText').innerText = dropdownText;
             document.getElementById('customSelectList').classList.remove('show');
@@ -313,23 +380,28 @@
             });
         }
 
-        // Event saat memilih Metode Pembayaran
         function selectPayMethod(value, text) {
             document.getElementById('input_metode_bayar').value = value;
             document.getElementById('payMethodText').innerText = text;
             
-            // Set icon sesuai pilihan
             let iconHtml = '';
             if(value === 'qris') iconHtml = '<img src="assets/img/icon/qr.png" alt="QRIS" class="h-4 object-contain">';
-            else if(value === 'ovo') iconHtml = '<img src="assets/img/icon/ovo.png" alt="OVO" class="h-4 object-contain">';
-            else if(value === 'gopay') iconHtml = '<img src="assets/img/icon/gopay.png" alt="Gopay" class="h-4 object-contain">';
+            else if(value === 'ovo') iconHtml = '<img src="assets/img/icon/ovo.png" alt="OVO" class="h-4 object-contain opacity-80">';
+            else if(value === 'gopay') iconHtml = '<img src="assets/img/icon/gopay.png" alt="Gopay" class="h-4 object-contain opacity-80">';
+            else if(value === 'dana') iconHtml = '<i class="fa-solid fa-wallet text-blue-500 text-[15px]"></i>';
+            else if(value.startsWith('bank_')) {
+                let color = "text-blue-600";
+                if(value === 'bank_mandiri') color = "text-blue-800";
+                if(value === 'bank_bni') color = "text-orange-600";
+                if(value === 'bank_bri') color = "text-blue-500";
+                iconHtml = `<i class="fa-solid fa-building-columns ${color} text-[15px]"></i>`;
+            }
             else if(value === 'cash') iconHtml = '<i class="fa-solid fa-money-bill-wave text-emerald-600 text-[15px]"></i>';
             
             document.getElementById('payMethodIcon').innerHTML = iconHtml;
             document.getElementById('payMethodList').classList.remove('show');
         }
 
-        // Scanner Meja
         function toggleScanner() {
             const container = document.getElementById('scanner_container');
             if (container.classList.contains('hidden')) {
@@ -346,7 +418,6 @@
             }
         }
 
-        // Proses Bayar (Buka Modal)
         function prosesBayar() {
             const meja = document.getElementById('nomor_meja').value;
             const metode = document.getElementById('input_metode_bayar').value; 
@@ -360,24 +431,82 @@
 
             payload = { nama_pemesan: nama, nomor_meja: meja, metode: metode, voucher: selectedVoucherCode, total: currentTotalFinal };
 
+            const qrContainer = document.getElementById('qrContainer');
+            const vaContainer = document.getElementById('vaContainer');
             const barcodeImg = document.getElementById('barcodeImg');
             const subtitle = document.getElementById('modalSubtitle');
+            const btnDownloadQR = document.getElementById('btnDownloadQR');
             
-            if (metode === 'qris' || metode === 'ovo' || metode === 'gopay') {
+            if (metode === 'qris' || metode === 'ovo' || metode === 'gopay' || metode === 'dana') {
+                qrContainer.classList.remove('hidden');
+                vaContainer.classList.add('hidden');
+                btnDownloadQR.classList.remove('hidden');
+                
                 document.getElementById('modalTitle').innerText = `Pembayaran via ${metode.toUpperCase()}`;
-                subtitle.innerText = "Scan kode QRIS di bawah ini melalui aplikasi e-wallet Anda";
+                subtitle.innerText = "Scan kode di bawah ini atau unduh untuk dibayar via e-wallet Anda";
                 barcodeImg.style.width = "200px";
-                barcodeImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=QRIS-PWCOFFEE-MEJA-" + meja;
+                barcodeImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=QRIS-PWCOFFEE-MEJA-" + meja + "-" + currentTotalFinal;
+                
+            } else if (metode.startsWith('bank_')) {
+                qrContainer.classList.add('hidden');
+                vaContainer.classList.remove('hidden');
+                btnDownloadQR.classList.add('hidden');
+                
+                let bankName = metode.split('_')[1].toUpperCase();
+                document.getElementById('modalTitle').innerText = `Transfer Bank ${bankName}`;
+                subtitle.innerText = `Silakan transfer ke nomor Virtual Account ${bankName} berikut`;
+                document.getElementById('vaBankName').innerText = `Virtual Account ${bankName}`;
+                
+                let noHp = "<?= $member['no_hp'] ?? '08123456789' ?>".replace(/\D/g,'').substring(0, 10);
+                document.getElementById('vaNumber').innerText = "8077" + noHp;
+                
             } else {
+                qrContainer.classList.remove('hidden');
+                vaContainer.classList.add('hidden');
+                btnDownloadQR.classList.add('hidden');
+                
                 document.getElementById('modalTitle').innerText = "Bayar Tunai";
                 subtitle.innerText = "Tunjukkan barcode ini kepada kasir untuk membayar tunai";
                 barcodeImg.style.width = "100%";
                 barcodeImg.src = "https://bwipjs-api.metafloor.com/?bcid=code128&text=BILL-PW-" + meja + "&scale=3&rotate=N";
             }
+            
             document.getElementById('modalBarcode').classList.add('active');
         }
 
-        // Simpan Permanen ke DB
+        async function downloadQRCode() {
+            const imgSrc = document.getElementById('barcodeImg').src;
+            try {
+                const response = await fetch(imgSrc);
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = "QRIS_PWCoffee.png";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                window.URL.revokeObjectURL(url);
+            } catch (err) {
+                const link = document.createElement('a');
+                link.href = imgSrc;
+                link.target = "_blank";
+                link.download = "QRIS_PWCoffee.png";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function copyVA() {
+            const va = document.getElementById('vaNumber').innerText;
+            navigator.clipboard.writeText(va).then(() => {
+                alert("Nomor Virtual Account berhasil disalin!");
+            }).catch(() => {
+                alert("Gagal menyalin, silakan salin manual.");
+            });
+        }
+
         function simpanDanSelesai() {
             const btn = document.getElementById('btnSelesai');
             btn.innerText = "Memproses...";
